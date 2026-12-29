@@ -481,8 +481,11 @@ sent every field. ffmpeg's `cropdetect` reports the picture's extent, and the
 last report over the window wins. A crop is returned only when it is smaller
 than the frame.
 
-`idet` decides interlacing by comparing woven fields against progressive
-frames. ffmpeg can print its summary more than once, the first time with all
+`idet` decides interlacing by comparing the frames woven in the commoner field
+order against the progressive ones. A real interlaced film keeps one order
+throughout, while a progressive one with fast motion scatters false reports
+over both: eight seconds of the Sintel trailer give 13 one way, 29 the other
+and 150 progressive. ffmpeg can print its summary more than once, the first time with all
 counts at zero, so the last summary decides. A fine high-contrast test pattern
 such as `testsrc2` reads as woven even when it is progressive, so the tests
 use the family's synthetic clip and a woven copy of it instead.

@@ -34,8 +34,8 @@ def _interlaced(verdict: str) -> bool:
     if not summaries:
         return False
     fields = dict(MULTI_FIELDS.findall(summaries[-1].replace(" ", "")))
-    woven = int(fields.get("TFF", 0)) + int(fields.get("BFF", 0))
-    return woven > int(fields.get("Progressive", 0))
+    one_order = max(int(fields.get("TFF", 0)), int(fields.get("BFF", 0)))
+    return one_order > int(fields.get("Progressive", 0))
 
 
 def _crop(path: Path, report: str) -> Bars | None:

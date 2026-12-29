@@ -89,6 +89,25 @@ class TestReports:
         # Assert
         assert interlaced is False
 
+    @pytest.mark.parametrize(
+        ("top", "bottom", "progressive", "expected"),
+        [(100, 0, 20, True), (0, 100, 20, True), (60, 60, 80, False), (60, 60, 0, True)],
+    )
+    def test_only_one_steady_field_order_counts_as_interlaced(
+        self, top, bottom, progressive, expected
+    ):
+        # Arrange
+        report = (
+            f"Multi frame detection: TFF: {top} BFF: {bottom} "
+            f"Progressive: {progressive} Undetermined: 0"
+        )
+
+        # Act
+        interlaced = source._interlaced(report)
+
+        # Assert
+        assert interlaced is expected
+
     def test_a_report_with_no_crop_line_needs_no_crop(self, tmp_path):
         # Arrange
         report = "nothing to crop"
