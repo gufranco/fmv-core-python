@@ -229,6 +229,94 @@ class TestWhatTheProbeReports:
         assert str(refused.value).startswith(f"{FILM} does not report a usable size")
 
 
+class TestTheShapeAndColourOfASource:
+    @pytest.mark.parametrize(
+        ("reported", "aspect"),
+        [
+            ("1:1", 1.0),
+            ("32:27", 32 / 27),
+            ("8:9", 8 / 9),
+            ("0:1", 1.0),
+            ("N/A", 1.0),
+            ("4:0", 1.0),
+        ],
+    )
+    def test_a_pixel_shape_is_read_and_an_unusable_one_is_square(self, reported, aspect):
+        # Arrange
+        parsed = probed(streams=[{**VIDEO, "sample_aspect_ratio": reported}])
+
+        # Act
+        info = ffmpeg.source_info(parsed, path=Path(FILM))
+
+        # Assert
+        assert info.pixel_aspect == aspect
+
+    @pytest.mark.parametrize("turn", [90, -90, 270])
+    def test_a_film_shot_on_its_side_is_described_upright(self, turn):
+        # Arrange
+        side = {**VIDEO, "sample_aspect_ratio": "2:1", "side_data_list": [{"rotation": turn}]}
+
+        # Act
+        info = ffmpeg.source_info(probed(streams=[side]), path=Path(FILM))
+
+        # Assert
+        assert (info.width, info.height, info.pixel_aspect) == (240, 320, 0.5)
+
+    @pytest.mark.parametrize("sides", [[{"rotation": 180}], [{"side_data_type": "other"}], []])
+    def test_a_film_that_stays_level_keeps_its_size(self, sides):
+        # Arrange
+        parsed = probed(streams=[{**VIDEO, "side_data_list": sides}])
+
+        # Act
+        info = ffmpeg.source_info(parsed, path=Path(FILM))
+
+        # Assert
+        assert (info.width, info.height) == (320, 240)
+
+    @pytest.mark.parametrize(
+        ("lowest_common", "average", "rate"),
+        [("1000/1", "24/1", 24.0), ("355/12", "1000/1", 355 / 12), ("25/1", "0/0", 25.0)],
+    )
+    def test_the_lower_of_the_two_reported_rates_is_the_films(self, lowest_common, average, rate):
+        # Arrange
+        video = {**VIDEO, "r_frame_rate": lowest_common, "avg_frame_rate": average}
+
+        # Act
+        info = ffmpeg.source_info(probed(streams=[video]), path=Path(FILM))
+
+        # Assert
+        assert info.fps == rate
+
+    @pytest.mark.parametrize(
+        ("frame", "stream", "matrix"),
+        [
+            ({"color_space": "bt470bg"}, {"color_space": "bt709"}, "bt470bg"),
+            ({}, {"color_space": "bt709"}, "bt709"),
+            ({"color_space": "unknown"}, {}, None),
+            ({}, {}, None),
+        ],
+    )
+    def test_the_frames_matrix_is_believed_before_the_containers(self, frame, stream, matrix):
+        # Arrange
+        parsed = {**probed(streams=[{**VIDEO, **stream}]), "frames": [frame]}
+
+        # Act
+        info = ffmpeg.source_info(parsed, path=Path(FILM))
+
+        # Assert
+        assert info.matrix == matrix
+
+    def test_a_report_with_no_frames_has_no_matrix(self):
+        # Arrange
+        parsed = probed(streams=[VIDEO])
+
+        # Act
+        info = ffmpeg.source_info(parsed, path=Path(FILM))
+
+        # Assert
+        assert info.matrix is None
+
+
 @pytest.mark.ffmpeg
 class TestProbe:
     def test_it_reads_the_source_geometry(self, clip):

@@ -24,6 +24,15 @@ SCALERS: Final = (
     "sinc",
     "spline",
 )
+SQUARE: Final = 1.0
+QUARTER_TURN: Final = 90
+HALF_TURN: Final = 180
+UNTAGGED: Final = frozenset({"unknown", "unspecified", "reserved"})
+PROBED: Final = (
+    "stream=width,height,r_frame_rate,avg_frame_rate,sample_aspect_ratio,color_space"
+    ":stream_side_data=rotation:frame=color_space:format=duration"
+)
+FIRST_FRAME: Final = "%+#1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +41,8 @@ class SourceInfo:
     height: int
     fps: float
     duration: float
+    pixel_aspect: float = SQUARE
+    matrix: str | None = None
 
 
 def require_tool(name: str) -> str:
@@ -78,11 +89,9 @@ def source_info(parsed: object, *, path: Path) -> SourceInfo:
         msg = f"{path} has no video stream ffprobe can read"
         raise ValueError(msg)
     try:
-        video = parsed["streams"][0]
-        info = SourceInfo(
-            width=int(video["width"]),
-            height=int(video["height"]),
-            fps=_frame_rate(str(video["r_frame_rate"])),
+        info = _described(
+            parsed["streams"][0],
+            matrix=_matrix(parsed),
             duration=float(parsed["format"]["duration"]),
         )
     except (KeyError, TypeError, ValueError, ZeroDivisionError) as error:
@@ -92,6 +101,44 @@ def source_info(parsed: object, *, path: Path) -> SourceInfo:
         msg = f"{path} reports {info.width}x{info.height} for {info.duration} s, which is no film"
         raise ValueError(msg)
     return info
+
+
+def _described(video: dict[str, object], *, matrix: str | None, duration: float) -> SourceInfo:
+    width, height = int(str(video["width"])), int(str(video["height"]))
+    aspect = _pixel_aspect(str(video.get("sample_aspect_ratio", "")))
+    if _on_its_side(video):
+        width, height, aspect = height, width, SQUARE / aspect
+    return SourceInfo(
+        width=width,
+        height=height,
+        fps=_true_rate(str(video["r_frame_rate"]), str(video.get("avg_frame_rate", ""))),
+        duration=duration,
+        pixel_aspect=aspect,
+        matrix=matrix,
+    )
+
+
+def _pixel_aspect(text: str) -> float:
+    across, _, down = text.partition(":")
+    if not across.isdigit() or not down.isdigit() or not int(across) or not int(down):
+        return SQUARE
+    return int(across) / int(down)
+
+
+def _on_its_side(video: dict[str, object]) -> bool:
+    sides = video.get("side_data_list")
+    turns = [side.get("rotation", 0) for side in sides] if isinstance(sides, list) else []
+    return any(round(float(turn)) % HALF_TURN == QUARTER_TURN for turn in turns)
+
+
+def _matrix(parsed: dict[str, object]) -> str | None:
+    named = [
+        entry["color_space"]
+        for kind in ("frames", "streams")
+        for entry in cast("list[dict[str, str]]", parsed.get(kind) or [])[:1]
+        if entry.get("color_space", "unknown") not in UNTAGGED
+    ]
+    return named[0] if named else None
 
 
 def frame_command(
@@ -149,8 +196,10 @@ def _ffprobe(path: Path) -> str:
             "error",
             "-select_streams",
             "v:0",
+            "-read_intervals",
+            FIRST_FRAME,
             "-show_entries",
-            "stream=width,height,r_frame_rate:format=duration",
+            PROBED,
             "-of",
             "json",
             str(path),
@@ -159,6 +208,14 @@ def _ffprobe(path: Path) -> str:
         check=True,
         text=True,
     ).stdout
+
+
+def _true_rate(lowest_common: str, average: str) -> float:
+    rate = _frame_rate(lowest_common)
+    try:
+        return min(rate, _frame_rate(average))
+    except ValueError, ZeroDivisionError:
+        return rate
 
 
 def _frame_rate(text: str) -> float:
