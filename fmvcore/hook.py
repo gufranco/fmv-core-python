@@ -6,6 +6,9 @@ import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Final
+
+COMMIT_ONLY: Final = frozenset({"GIT_DIR", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_WORK_TREE"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,7 +49,8 @@ def run(root: Path, gates: Gates) -> int:
 
 
 def _failures(root: Path, checks: tuple[Check, ...], required: Mapping[str, str]) -> list[str]:
-    environment = {**os.environ, **required}
+    inherited = {name: value for name, value in os.environ.items() if name not in COMMIT_ONLY}
+    environment = {**inherited, **required}
     failed: list[str] = []
     for check in checks:
         done = subprocess.run(

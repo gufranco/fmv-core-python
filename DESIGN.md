@@ -471,6 +471,10 @@ can change what reaches the console, and the environment that makes a skipped
 test fail instead. The module uses only the standard library, because a hook
 runs under the system Python before any project environment exists.
 
+`git commit -a` points `GIT_INDEX_FILE` at the index of the commit in progress.
+A check that makes a repository of its own would then read and write that index,
+so the checks run without the variables git sets for one commit.
+
 ## [`fmvcore/fixture.py`](fmvcore/fixture.py)
 
 Build the one film every member's regression set can always run.

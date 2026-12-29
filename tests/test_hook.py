@@ -17,6 +17,7 @@ SHOW_FLAG = (
     "-c",
     "import os, sys; sys.exit(0 if os.environ.get('FLAG') == '1' else 1)",
 )
+NO_INDEX = (sys.executable, "-c", "import os, sys; sys.exit('GIT_INDEX_FILE' in os.environ)")
 
 
 def repository(path: Path, staged: dict[str, str]) -> Path:
@@ -110,6 +111,18 @@ class TestRun:
             always_required={"FLAG": "1"},
             player_required={"FLAG": "1"},
         )
+
+        # Act
+        code = hook.run(root, gates)
+
+        # Assert
+        assert code == 0
+
+    def test_a_check_never_sees_the_index_of_the_commit(self, tmp_path, fake, monkeypatch):
+        # Arrange
+        root = repository(tmp_path, {"README.md": fake.sentence()})
+        monkeypatch.setenv("GIT_INDEX_FILE", str(root / ".git" / "index"))
+        gates = hook.Gates(always=(hook.Check("tests", NO_INDEX),))
 
         # Act
         code = hook.run(root, gates)
