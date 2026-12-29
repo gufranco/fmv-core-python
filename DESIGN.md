@@ -247,7 +247,38 @@ already holds linear light and compares many small pictures at once. The
 Master System player uses it to choose each cell's palette by how the drawn
 cell looks once blurred, scoring every cell of a frame as a batch of 8 by 8
 frames. It refuses anything but frames of three channels, for the same reason
-`blurred_error` does.
+`blurred_error` does. `blurred` is the low-pass alone, on linear light, and
+`linear_to_srgb` takes light back to the byte scale, so a player can average
+cells as light and still quantise them the way it quantises a frame.
+
+## [`fmvcore/dots.py`](fmvcore/dots.py)
+
+Choose the dots of a set of tiles by how the picture looks once blurred,
+instead of from a threshold field. An ordered dither decides each pixel from
+its own colour and its place in the tile. It cannot know that the pixel beside
+it already erred the other way, and it cannot serve several cells that share
+one tile.
+
+`cells` describes where tiles are drawn: the source light under each cell, the
+blurred source around it, the colours the cell's palette offers, and which
+tile owns it. `refine` starts from the tiles a player already drew and visits
+every pixel in turn, taking the entry that lowers the cost summed over every
+cell the tile serves. The cost is the squared Oklab distance between the two
+pictures after the family's blur, plus `weight` times the squared distance per
+pixel. A change is kept only when it lowers the cost, so the result is never
+worse than what came in by that measure. `look_error` is the same cost for a
+player that has to compare tiles.
+
+Pixels two blur reaches apart do not touch each other's blur, so a sweep
+visits every fifth pixel at once, in 25 phases, and the arithmetic stays in
+whole arrays. The cube root in Oklab is replaced by its secant between the
+wanted and the shown light, which makes the cost a quadratic in each move.
+
+The weight belongs to the player. At zero the blur is all that counts and
+flat areas fill with loud patterns; a high weight returns the flat picture.
+Two console palettes measured a factor of ten apart.
+
+A tile no cell owns is refused, because nothing says what it should look like.
 
 ## [`fmvcore/dither.py`](fmvcore/dither.py)
 
@@ -345,6 +376,40 @@ only guarantees the loop stops there and says so by name.
 video stream, a zero or infinite duration, a non-positive frame rate or a
 rate of `0/0`. Each refusal names the file, because a bake usually walks
 several.
+
+ffprobe reports two rates. A phone film with uneven timing can report 1000
+frames a second as the average and the true rate as the other, and an
+interlaced one the reverse, so the probe keeps the lower of the two. A film
+recorded on its side carries its rotation as side data while the stored width
+and height stay unrotated; ffmpeg turns the frame before any filter sees it,
+so the probe swaps the two sizes and inverts the pixel shape to match what the
+filters will get. `pixel_aspect` is 1 when the film states none.
+
+`matrix` names how the film's colours were encoded. Some files name it only in
+the first frame's header, so the probe reads one frame when the stream says
+nothing, and leaves it empty when neither does.
+
+## [`fmvcore/stages.py`](fmvcore/stages.py)
+
+Filter stages every decode needs in the same form.
+
+swscale's default path from YUV to RGB rounds at low precision and repeats
+chroma samples, which moved greys off grey and pulled colours sideways by a
+measurable step. `ACCURATE` names the three flags that turn on exact rounding
+and chroma interpolation, and `scaled` and `to_rgb` always carry them.
+
+`named_matrix` handles a film that names no matrix. swscale then assumes the
+standard-definition one whatever the size, so an unlabelled HD film shows
+wrong greens and reds. HD material without a label is treated as BT.709, which
+is what players assume. A film that names its matrix is never overruled.
+
+`DEINTERLACE` is bwdif on every frame, marked as interlaced or not. On four
+films woven by hand it came closer to the original than yadif on every one,
+0.0081 against 0.0097 on the sharpest.
+
+`settled_black` returns a floor for the darkest levels. The denoiser leaves
+black at 1 to 3 rather than 0, and a dither then draws those levels as a
+sparse pattern of lit dots over what should be a black screen.
 
 ## [`fmvcore/video.py`](fmvcore/video.py)
 

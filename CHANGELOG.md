@@ -4,6 +4,31 @@ What the core tried, what it measured, and what it rejected. The
 [README](README.md) says what the core is, and [RELEASES.md](RELEASES.md) is the
 version history.
 
+## Dots chosen by the look of the whole neighbourhood
+
+`fmvcore/dots.py` redraws a tile's pixels to lower the blurred error over
+every cell that shows it, with a small per-pixel term to keep flat areas
+quiet. A first version carried a wrong third row in its Oklab matrix, which
+hid most blue error from the search; the module uses `colour.TO_OKLAB`, and
+the weights were measured again after that.
+
+## Exact colours out of the decoder
+
+`fmvcore/stages.py` holds the scaling, conversion and deinterlacing stages.
+swscale's defaults lose precision between YUV and RGB, and it reads an HD film
+that names no matrix as standard definition. Deinterlacing was measured on
+four films woven by hand, per-pixel then blurred error:
+
+| Film | yadif | bwdif |
+|---|---|---|
+| Colourful bird | 0.0097, 0.0047 | 0.0081, 0.0035 |
+| Popeye | 0.0143, 0.0098 | 0.0135, 0.0094 |
+| Sintel | 0.0066, 0.0030 | 0.0064, 0.0029 |
+| Hong Kong | 0.0353, 0.0276 | 0.0346, 0.0272 |
+
+The probe reads the pixel shape, the matrix and the rotation of a film, and
+keeps the lower of the two frame rates ffprobe reports.
+
 ## The blurred error averages light
 
 `blurred_error` ran its low-pass on Oklab values. Pixels mix as light, and the

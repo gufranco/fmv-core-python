@@ -54,6 +54,38 @@ class TestSrgbToOklab:
         assert str(refused.value) == "expected a trailing RGB axis, got shape (4, 2)"
 
 
+class TestLinearToSrgb:
+    def test_every_byte_level_survives_the_round_trip(self):
+        # Arrange
+        levels = np.arange(256, dtype=np.float64)
+
+        # Act
+        result = colour.linear_to_srgb(colour.srgb_to_linear(levels / 255.0))
+
+        # Assert
+        assert np.rint(result * 255.0).tolist() == levels.tolist()
+
+    def test_half_the_light_is_a_bright_grey(self):
+        # Arrange
+        light = np.array([0.5])
+
+        # Act
+        result = colour.linear_to_srgb(light)
+
+        # Assert
+        assert round(float(result[0]) * 255.0) == HALF_LIGHT_GREY
+
+    def test_light_outside_the_range_is_held_to_it(self):
+        # Arrange
+        light = np.array([-0.5, 1.5])
+
+        # Act
+        result = colour.linear_to_srgb(light)
+
+        # Assert
+        assert result.tolist() == pytest.approx([0.0, 1.0])
+
+
 class TestOklabError:
     def test_identical_pictures_have_no_error(self):
         # Arrange
