@@ -26,7 +26,8 @@ The family's rules, and what belongs in the core versus a player, are in
 | [`fmvcore/fetch.py`](fmvcore/fetch.py) | Fetches a film to a partial file, retries transient failures, refuses an oversized or endless download, and keeps the file only once it verifies |
 | [`fmvcore/colour.py`](fmvcore/colour.py) | sRGB to Oklab, the per-pixel and blurred Oklab errors a bake is scored by against one fixed reference, and the blur on linear light alone |
 | [`fmvcore/dots.py`](fmvcore/dots.py) | Redraws the dots of tiles, shared ones included, so the picture is closest to its source after the blur |
-| [`fmvcore/stages.py`](fmvcore/stages.py) | The filter stages every decode shares: exact colour conversion, an HD film with no matrix named, deinterlacing, and settled blacks |
+| [`fmvcore/stages.py`](fmvcore/stages.py) | The filter stages every decode shares: exact colour conversion, an HD film with no matrix named, deinterlacing, filling a raster from any shape, and settled blacks |
+| [`fmvcore/traits.py`](fmvcore/traits.py) | What a source brings with it, read once a bake: bars, woven fields, pixel shape and colour matrix |
 | [`fmvcore/dither.py`](fmvcore/dither.py) | The ordered dither on a tile-aligned 8x8 Bayer field, between a palette's two nearest entries or across sixteen pattern picks |
 | [`fmvcore/writetiming.py`](fmvcore/writetiming.py) | The cheapest path in cycles between port writes across a whole program, for any processor a reader describes |
 | [`fmvcore/sdccz80.py`](fmvcore/sdccz80.py) | Reads SDCC Z80 listings for that walk, with the caller's port map |
