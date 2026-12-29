@@ -19,9 +19,17 @@ def named_matrix(info: SourceInfo) -> list[str]:
     return [f"setparams=colorspace={HD_MATRIX}"]
 
 
-def scaled(width: int, height: int, *, scaler: str, options: str = "") -> str:
+def scaled(width: int, height: int, *, scaler: str) -> str:
     check_scaler(scaler)
-    return f"scale={width}:{height}:flags={scaler}+{ACCURATE}{options}"
+    return f"scale={width}:{height}:flags={scaler}+{ACCURATE}"
+
+
+def filled(width: int, height: int, *, scaler: str, shape: float) -> list[str]:
+    shown = width * shape / height
+    return [
+        f"crop='min(iw,ih*{shown:.6f})':'min(ih,iw/{shown:.6f})'",
+        scaled(width, height, scaler=scaler),
+    ]
 
 
 def to_rgb() -> list[str]:

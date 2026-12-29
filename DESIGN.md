@@ -403,6 +403,12 @@ standard-definition one whatever the size, so an unlabelled HD film shows
 wrong greens and reds. HD material without a label is treated as BT.709, which
 is what players assume. A film that names its matrix is never overruled.
 
+`filled` crops a source to the shape a raster shows and scales it to fill it, so
+no bar is ever encoded. `shape` is the width of a console pixel over the width
+of a source pixel, both against their height. The crop is an expression ffmpeg
+evaluates, so it needs no size worked out beforehand and lands on whole chroma
+samples by itself.
+
 `DEINTERLACE` is bwdif on every frame, marked as interlaced or not. On four
 films woven by hand it came closer to the original than yadif on every one,
 0.0081 against 0.0097 on the sharpest.
@@ -410,6 +416,19 @@ films woven by hand it came closer to the original than yadif on every one,
 `settled_black` returns a floor for the darkest levels. The denoiser leaves
 black at 1 to 3 rather than 0, and a dither then draws those levels as a
 sparse pattern of lit dots over what should be a black screen.
+
+## [`fmvcore/traits.py`](fmvcore/traits.py)
+
+What a film brings with it that has nothing to do with the console: bars in the
+picture, woven fields, the shape of its own pixels and the matrix its colours
+were written with. `traits_of` reads all four once, from the first eight
+seconds of the window, and every decode of one bake uses the same value. Reading
+them again for a shorter decode could answer differently, and a denoise trial
+would then be judged on another crop than the film gets.
+
+`Traits.opening` gives the filter stages that undo them, in the one order that
+works: the matrix is named before anything converts a colour, fields are joined
+before a crop or a scale can mix two lines, and the bars go last.
 
 ## [`fmvcore/video.py`](fmvcore/video.py)
 
