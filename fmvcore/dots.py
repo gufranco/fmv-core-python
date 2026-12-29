@@ -91,16 +91,48 @@ def refine(tiles: Picks, scene: Cells, *, weight: float, passes: int = PASSES) -
 def _swept(state: Indices, scene: Cells, own: Light, starts: Indices) -> Indices:
     now = state.copy()
     shown = _painted(now, scene)
-    bowl = _bowl(shown, scene)
-    side = now.shape[1]
-    for top in range(min(STRIDE, side)):
-        for left in range(min(STRIDE, side)):
-            phase = np.s_[:, top::STRIDE, left::STRIDE]
-            cost = own[phase] + _move_cost(shown, scene, bowl, phase)
-            total = np.add.reduceat(cost, starts, axis=0)
-            now[phase] = _best(total, now[phase])
-            shown[phase] = _inked(now[phase][scene.owner], scene.inks)
+    drift = _spread_out(shown - scene.wanted)
+    bowl = _bowl(scene.around + drift, scene)
+    for phase in _phases(now.shape[1]):
+        at = phase.pixels
+        cost = own[at] + _move_cost(shown[at], scene.inks, phase.gather(bowl.pull, drift), bowl, at)
+        now[at] = _best(np.add.reduceat(cost, starts, axis=0), now[at])
+        painted = _inked(now[at][scene.owner], scene.inks)
+        drift += phase.scatter(painted - shown[at])
+        shown[at] = painted
     return now
+
+
+@dataclass(frozen=True, slots=True)
+class _Phase:
+    pixels: tuple[slice, slice, slice]
+    down: Light
+    across: Light
+
+    def gather(self, pull: Light, drift: Light) -> Light:
+        return _through(self.down, np.einsum("...ij,...j->...i", pull, drift), self.across)
+
+    def scatter(self, change: Light) -> Light:
+        return _through(self.down.T, change, self.across.T)
+
+
+def _phases(side: int) -> list[_Phase]:
+    reach = np.arange(side + 2 * REACH) - REACH
+    offsets = reach - np.arange(side)[:, None] + REACH
+    taps = np.where((offsets >= 0) & (offsets < STRIDE), _TAPS[offsets % STRIDE], 0.0)
+    first = range(min(STRIDE, side))
+    return [
+        _Phase(np.s_[:, top::STRIDE, left::STRIDE], taps[top::STRIDE], taps[left::STRIDE])
+        for top in first
+        for left in first
+    ]
+
+
+def _through(down: Light, field: Light, across: Light) -> Light:
+    count, height, width, channels = field.shape
+    rows = down @ field.reshape(count, height, width * channels)
+    result: Light = across @ rows.reshape(count, down.shape[0], width, channels)
+    return result
 
 
 def _best(total: Light, held: Indices) -> Indices:
@@ -113,17 +145,16 @@ def _taken(total: Light, picks: Indices) -> Light:
     return np.take_along_axis(total, picks[..., None], axis=-1)[..., 0]
 
 
-def _move_cost(shown: Light, scene: Cells, bowl: _Bowl, phase: tuple[slice, slice, slice]) -> Light:
-    drift = _spread_out(shown - scene.wanted)
-    slope = _spread_in((bowl.pull @ drift[..., None])[..., 0], _TAPS)[phase]
-    step = scene.inks[:, None, None] - shown[phase][..., None, :]
-    linear = 2.0 * (step @ slope[..., None])[..., 0]
-    cost: Light = linear + ((step @ bowl.bend[phase]) * step).sum(axis=-1)
+def _move_cost(
+    held: Light, inks: Light, slope: Light, bowl: _Bowl, at: tuple[slice, slice, slice]
+) -> Light:
+    step = inks[:, None, None] - held[..., None, :]
+    linear = 2.0 * np.einsum("...ij,...j->...i", step, slope)
+    cost: Light = linear + np.einsum("...ij,...ij->...i", step @ bowl.bend[at], step)
     return cost
 
 
-def _bowl(shown: Light, scene: Cells) -> _Bowl:
-    seen = scene.around + _spread_out(shown - scene.wanted)
+def _bowl(seen: Light, scene: Cells) -> _Bowl:
     lens = _secant(seen, scene.around)
     pull = np.swapaxes(lens, -1, -2) @ lens
     return _Bowl(pull=pull, bend=_spread_in(pull, _TAPS * _TAPS))
