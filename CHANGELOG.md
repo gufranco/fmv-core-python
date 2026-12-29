@@ -4,6 +4,15 @@ What the core tried, what it measured, and what it rejected. The
 [README](README.md) says what the core is, and [RELEASES.md](RELEASES.md) is the
 version history.
 
+## Sound in step with the picture
+
+Both players read a film's sound with a plain ffmpeg command, and both read
+it wrong in the same two ways. The rate was rounded to a whole number, so the
+YM2610's sound ran 3.08 seconds early by the end of 172 minutes. And a sound
+track that starts after the picture lost its opening gap, which moved all of
+it early: a film whose sound starts at 0.5 seconds played it from the first
+frame. `fmvcore/sound.py` reads at the exact fraction and keeps the gap.
+
 ## Dots chosen by the look of the whole neighbourhood
 
 `fmvcore/dots.py` redraws a tile's pixels to lower the blurred error over

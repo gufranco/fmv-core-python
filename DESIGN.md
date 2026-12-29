@@ -352,6 +352,24 @@ Each player measures which stages and strengths help its own output and against
 its own hardware before it turns any on; the core only holds the arithmetic and
 guarantees length, determinism and the range.
 
+## [`fmvcore/sound.py`](fmvcore/sound.py)
+
+Read a film's sound at the rate the console really plays.
+
+A sound chip divides a clock, so its rate is a fraction, and ffmpeg's filters
+take whole rates. Asking for the nearest whole rate plays the film's sound a
+little fast: one bake of 172 minutes ended 3 seconds early. So the sound is
+brought to 96 kHz, told it is another whole rate, and resampled to a third,
+and the last two stand in the ratio the chip needs. The ratio is the closest
+fraction with a denominator up to 192,000, which drifts less than a
+millisecond over three hours. A tone read this way measured 79 to 85 dB above
+the noise.
+
+`async=1:first_pts=0` keeps the sound on the film's clock. Many files start
+their sound a moment after the picture, and raw output drops that gap, so
+every later sound came early by the same amount. The gap is now silence.
+
+
 ## [`fmvcore/ffmpeg.py`](fmvcore/ffmpeg.py)
 
 Drive ffmpeg to produce frames, and refuse every way a decode can go quietly
