@@ -85,5 +85,10 @@ def _blurred(light: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
     reach = len(BLUR_TAPS) // 2
     height, width = light.shape[1], light.shape[2]
     padded = np.pad(light, ((0, 0), (reach, reach), (reach, reach), (0, 0)), mode="edge")
-    rows = sum(tap * padded[:, i : i + height] for i, tap in enumerate(taps))
-    return np.asarray(sum(tap * rows[:, :, i : i + width] for i, tap in enumerate(taps)))
+    rows = np.zeros((light.shape[0], height, padded.shape[2], light.shape[3]), dtype=np.float64)
+    for i, tap in enumerate(taps):
+        rows += tap * padded[:, i : i + height]
+    blurred = np.zeros_like(light)
+    for i, tap in enumerate(taps):
+        blurred += tap * rows[:, :, i : i + width]
+    return blurred
