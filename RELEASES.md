@@ -1,3 +1,25 @@
+# [1.5.0](https://github.com/gufranco/fmv-core-python/compare/v1.4.1...v1.5.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ffmpeg:** read shape, matrix and rotation ([ec21db1](https://github.com/gufranco/fmv-core-python/commit/ec21db1a8f348aaf1402dba196dd0df7e94bf1fc))
+* **hook:** keep the commit's index from checks ([efe7a2b](https://github.com/gufranco/fmv-core-python/commit/efe7a2bfc393ee187f81caf69bd20f6e2725a0b9))
+* **source:** ask for one steady field order ([5840b78](https://github.com/gufranco/fmv-core-python/commit/5840b785791e3fe35d06320bc7f39ba0ba554626))
+
+
+### Features
+
+* **dots:** draw tiles by their blurred look ([d8815f6](https://github.com/gufranco/fmv-core-python/commit/d8815f66407b5b2082edcca49be17a6a2141ec86))
+* **sound:** read sound at the exact chip rate ([d6245c3](https://github.com/gufranco/fmv-core-python/commit/d6245c3e9fefadf53f33c9e56312a1cfd79a5e09))
+* **stages:** exact colours and deinterlacing ([d89e16c](https://github.com/gufranco/fmv-core-python/commit/d89e16ce79c3dd0a9e781b830d28f9b03098dc7f))
+* **traits:** read what a source brings once ([9bad867](https://github.com/gufranco/fmv-core-python/commit/9bad86723d8011a9f0a537fb8fd59707060f2adc))
+
+
+### Performance Improvements
+
+* **dots:** carry the blur between moves ([6303d62](https://github.com/gufranco/fmv-core-python/commit/6303d62d6956da0c80068a4bab41e1f4c5a13bdd))
+
 ## [1.4.1](https://github.com/gufranco/fmv-core-python/compare/v1.4.0...v1.4.1) (2026-11-02)
 
 
