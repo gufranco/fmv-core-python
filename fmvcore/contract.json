@@ -399,6 +399,14 @@
       "change": "adds",
       "item": "subtitles",
       "reason": "The Neo Geo draws subtitles on its text layer, so they can be switched off."
+    },
+    {
+      "section": "switches",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "FMV_FIRST_BANK",
+      "value": "0",
+      "reason": "A film's stream shares the switchable program ROM banks with the game's own banked code, so the game says where the stream starts."
     }
   ]
 }

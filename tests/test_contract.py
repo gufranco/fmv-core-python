@@ -239,7 +239,7 @@ class TestTheLibrary:
 class TestTheBuildSwitches:
     def test_a_fragment_that_sets_both_has_nothing_to_report(self):
         # Arrange
-        fragment = "FMV_AUDIO ?= yes\nFMV_MENU ?= no\nFMV_DIR := fmv\n"
+        fragment = "FMV_AUDIO ?= yes\nFMV_MENU ?= no\nFMV_FIRST_BANK ?= 0\nFMV_DIR := fmv\n"
 
         # Act
         apart = contract.switches("neogeo", fragment)
@@ -249,7 +249,7 @@ class TestTheBuildSwitches:
 
     def test_another_default_is_named(self):
         # Arrange
-        fragment = "FMV_AUDIO ?= no\nFMV_MENU ?= no\n"
+        fragment = "FMV_AUDIO ?= no\nFMV_MENU ?= no\nFMV_FIRST_BANK ?= 0\n"
 
         # Act
         apart = contract.switches("neogeo", fragment)
