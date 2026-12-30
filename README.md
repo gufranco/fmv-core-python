@@ -38,10 +38,16 @@ The family's rules, and what belongs in the core versus a player, are in
 | [`fmvcore/hook.py`](fmvcore/hook.py) | The pre-commit body every member runs: its checks always, its player checks when a player path is staged |
 | [`fmvcore/fixture.py`](fmvcore/fixture.py) | Builds the synthetic clip every member's regression set runs, committed as [`fixtures/synthetic.mp4`](fixtures/synthetic.mp4) |
 | [`fmvcore/ffmpeg.py`](fmvcore/ffmpeg.py) | Probes a source, builds the ffmpeg command for a filter chain, and streams whole RGB frames with a ceiling, refusing a failed decoder or a torn final frame |
-| [`fmvcore/video.py`](fmvcore/video.py) | Writes a preview video every phone and computer plays, near-lossless H.264 at an even whole-number enlargement, or lossless FFV1 in Matroska, and checks a written file decodes back within 5 levels of the console picture |
+| [`fmvcore/video.py`](fmvcore/video.py) | Writes a preview video every phone and computer plays, near-lossless H.264 at an even whole-number enlargement, or lossless FFV1 in Matroska, adds the sound the console plays, checks a written file decodes back within 5 levels of the console picture, and tells a still image from a film |
 | [`fmvcore/source.py`](fmvcore/source.py) | Finds black bars baked into a source and whether it is interlaced, before the picture is scaled |
-| [`fmvcore/subtitles.py`](fmvcore/subtitles.py) | Parses SubRip files, trims overlapping cues, finds the cue at a moment and wraps text to a column count |
+| [`fmvcore/subtitles.py`](fmvcore/subtitles.py) | Parses SubRip files, trims overlapping cues, finds the cue at a moment, wraps text to a column count, and splits a cue too long for the screen into consecutive ones |
+| [`fmvcore/lettering.py`](fmvcore/lettering.py) | A line of text as pixels, with a one-pixel edge round them, the look of both players' subtitles |
 | [`fmvcore/font.py`](fmvcore/font.py) | The 8x8 glyph art in [`fmvcore/glyphs.json`](fmvcore/glyphs.json) both players draw text with |
+| [`fmvcore/contract.py`](fmvcore/contract.py) | Compares a player's real command line, header, build file, menu and README with [`fmvcore/contract.json`](fmvcore/contract.json), the behaviour every player shares |
+| [`fmvcore/exits.py`](fmvcore/exits.py) | The exit codes of every command |
+| [`fmvcore/request.py`](fmvcore/request.py) | Checks what a command was asked for, refuses it in one line, and prints the announcements and the summary every player shares |
+| [`fmvcore/memory.py`](fmvcore/memory.py) | Remembers what a search measured, by the film's own bytes and the settings that shaped it |
+| [`fmvcore/scout.py`](fmvcore/scout.py) | Ranks the windows of a film by what they would cost, from short samples |
 | [`fmvcore/bundle.py`](fmvcore/bundle.py) | Copies a player's library into a drop-in bundle and renders the bundle's guide from a template |
 | [`fmvcore/ladder.py`](fmvcore/ladder.py) | Finds the best rung of a quality ladder that still fits, with a galloping then binary search so each costly bake is asked for as few times as possible |
 

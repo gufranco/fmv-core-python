@@ -51,12 +51,43 @@ def active(cues: list[Cue], seconds: float) -> Cue | None:
     return next((cue for cue in cues if cue.start <= seconds < cue.end), None)
 
 
-def layout(text: str, *, columns: int, max_lines: int) -> tuple[str, ...]:
+@dataclass(frozen=True, slots=True)
+class Paged:
+    cues: list[Cue]
+    split: int
+
+
+def paged(cues: list[Cue], *, columns: int, max_lines: int) -> Paged:
+    shares = [_pages(cue, columns=columns, max_lines=max_lines) for cue in cues]
+    return Paged(
+        cues=[page for pages in shares for page in pages],
+        split=sum(len(pages) > 1 for pages in shares),
+    )
+
+
+def _pages(cue: Cue, *, columns: int, max_lines: int) -> list[Cue]:
+    wrapped = _wrapped(" ".join(cue.lines), columns=columns, max_lines=max_lines)
+    pages = [wrapped[at : at + max_lines] for at in range(0, len(wrapped), max_lines)]
+    sizes = [sum(len(line) for line in page) for page in pages]
+    whole = max(1, sum(sizes))
+    edges = [
+        cue.start + (cue.end - cue.start) * sum(sizes[:at]) / whole for at in range(len(pages))
+    ]
+    return [
+        Cue(start=start, end=end, lines=page)
+        for start, end, page in zip(edges, [*edges[1:], cue.end], pages, strict=True)
+    ]
+
+
+def _wrapped(text: str, *, columns: int, max_lines: int) -> tuple[str, ...]:
     if columns < 1 or max_lines < 1:
         msg = f"a subtitle needs at least one column and one line, got {columns}x{max_lines}"
         raise ValueError(msg)
-    wrapped = textwrap.wrap(text, width=columns, break_long_words=True) or [""]
-    return tuple(line[:columns] for line in wrapped[:max_lines])
+    return tuple(textwrap.wrap(text, width=columns, break_long_words=True) or [""])
+
+
+def layout(text: str, *, columns: int, max_lines: int) -> tuple[str, ...]:
+    return _wrapped(text, columns=columns, max_lines=max_lines)[:max_lines]
 
 
 def _seconds(hours: str, minutes: str, secs: str, millis: str) -> float:

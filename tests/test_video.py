@@ -1,3 +1,4 @@
+import json
 import subprocess
 from dataclasses import replace
 from fractions import Fraction
@@ -153,3 +154,98 @@ class TestLosslessVideo:
 
         # Assert
         assert checked is None
+
+
+def tone(seconds, rate, channels):
+    at = np.arange(int(seconds * rate)) / rate
+    wave = np.round(12_000 * np.sin(2 * np.pi * 440 * at)).astype(np.int16)
+    return wave if channels == 1 else np.repeat(wave[:, None], channels, axis=1)
+
+
+def sound_of(path):
+    command = ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries"]
+    shown = "stream=codec_name,sample_rate,channels"
+    done = subprocess.run(
+        [*command, shown, "-of", "json", str(path)], capture_output=True, check=True
+    )
+    return json.loads(done.stdout)["streams"]
+
+
+def heard(path):
+    command = ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-f", "s16le", "-"]
+    raw = subprocess.run(command, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, "<i2")
+
+
+class TestAStillImageOrAFilm:
+    @pytest.mark.parametrize("name", ["a.png", "a.JPG", "a.jpeg", "a.webp", "a.bmp", "a.tiff"])
+    def test_a_known_image_is_a_still(self, tmp_path, name):
+        # Arrange
+        path = tmp_path / name
+
+        # Act
+        still = video.is_still(path)
+
+        # Assert
+        assert still is True
+
+    @pytest.mark.parametrize("name", ["a.gif", "a.mp4", "a.mkv", "a.mov", "a"])
+    def test_anything_else_is_a_film(self, tmp_path, name):
+        # Arrange
+        path = tmp_path / name
+
+        # Act
+        still = video.is_still(path)
+
+        # Assert
+        assert still is False
+
+
+class TestAPreviewWithSound:
+    @pytest.mark.parametrize(
+        ("name", "codec", "channels"),
+        [("a.mp4", "aac", 1), ("a.mp4", "aac", 2), ("a.mkv", "flac", 1)],
+    )
+    def test_the_track_is_added_beside_the_picture(self, tmp_path, name, codec, channels):
+        # Arrange
+        path = tmp_path / name
+        frames = console_frames(SMALL, count=30)
+        encode(path, SMALL, frames)
+        samples = tone(0.5, 7_800, channels)
+
+        # Act
+        video.add_sound(path, samples, rate=7_800)
+
+        # Assert
+        assert sound_of(path) == [
+            {"codec_name": codec, "sample_rate": "48000", "channels": channels}
+        ]
+        assert np.abs(heard(path)[4_800:19_200]).max() == pytest.approx(12_000, rel=0.1)
+        video.check(path, SMALL, frames)
+        assert list(tmp_path.iterdir()) == [path]
+
+    @pytest.mark.parametrize("shape", [(0,), (100, 3)])
+    def test_samples_no_film_can_carry_are_refused(self, tmp_path, shape):
+        # Arrange
+        path = tmp_path / "a.mp4"
+
+        # Act
+        with pytest.raises(ValueError) as refused:
+            video.add_sound(path, np.zeros(shape, dtype=np.int16), rate=7_800)
+
+        # Assert
+        assert str(refused.value) == (
+            f"a preview's sound is mono or stereo samples, got the shape {shape}"
+        )
+
+    def test_a_failed_mux_leaves_no_part_file(self, tmp_path):
+        # Arrange
+        path = tmp_path / "a.mp4"
+        path.write_bytes(b"not a film")
+
+        # Act
+        with pytest.raises(subprocess.CalledProcessError):
+            video.add_sound(path, tone(0.1, 7_800, 1), rate=7_800)
+
+        # Assert
+        assert list(tmp_path.iterdir()) == [path]

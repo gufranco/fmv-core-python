@@ -15,6 +15,11 @@ import numpy.typing as npt
 from fmvcore import ffmpeg
 
 LOSSLESS_SUFFIXES: Final = frozenset({".mkv"})
+STILL_SUFFIXES: Final = frozenset({".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"})
+SOUND_HZ: Final = 48_000
+SOUND_IN_MP4: Final = ("-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart")
+SOUND_IN_MKV: Final = ("-c:a", "flac")
+STEREO: Final = 2
 MOST_ENLARGEMENT: Final = 8
 MACROBLOCK: Final = 16
 CHROMA_BLOCK: Final = 2
@@ -80,6 +85,31 @@ def enlargement(picture: Picture) -> int:
 
 def is_lossless(path: Path) -> bool:
     return path.suffix.lower() in LOSSLESS_SUFFIXES
+
+
+def is_still(path: Path) -> bool:
+    return path.suffix.lower() in STILL_SUFFIXES
+
+
+def add_sound(path: Path, samples: npt.NDArray[np.int16], *, rate: int) -> None:
+    channels = 1 if samples.ndim == 1 else samples.shape[1]
+    if len(samples) == 0 or channels > STEREO:
+        msg = f"a preview's sound is mono or stereo samples, got the shape {samples.shape}"
+        raise ValueError(msg)
+    voiced = path.with_name(f"{path.stem}-voiced{path.suffix}")
+    sound = ["-f", "s16le", "-ar", str(rate), "-ac", str(channels), "-i", "-"]
+    coding = SOUND_IN_MKV if is_lossless(path) else SOUND_IN_MP4
+    command = [ffmpeg.require_tool("ffmpeg"), "-y", "-loglevel", "error", "-i", str(path)]
+    kept = ["-map", "0:v", "-map", "1:a", "-c:v", "copy", *coding, "-ar", str(SOUND_HZ)]
+    try:
+        subprocess.run(
+            [*command, *sound, *kept, str(voiced)],
+            input=np.ascontiguousarray(samples, dtype="<i2").tobytes(),
+            check=True,
+        )
+        voiced.replace(path)
+    finally:
+        voiced.unlink(missing_ok=True)
 
 
 def writer_command(path: Path, picture: Picture) -> list[str]:

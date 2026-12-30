@@ -50,6 +50,10 @@ player has run its own gates against the new commit.
   [`fmvcore/testing.py`](fmvcore/testing.py).
 - Every test is Arrange, Act, Assert, each opened by its bare marker.
 
+- A feature, flag, control, exit code or README section both players share goes
+  into [`fmvcore/contract.json`](fmvcore/contract.json) first. One that hardware
+  gives to a single player is a `forced` entry with its reason.
+
 ## Things that will bite you
 
 - A decoder writing a megabyte to its error stream fills a pipe and hangs the

@@ -1,0 +1,404 @@
+{
+  "players": {
+    "neogeo": [
+      "Neo Geo"
+    ],
+    "smsgg": [
+      "Master System",
+      "Game Gear"
+    ]
+  },
+  "controls": [
+    {
+      "action": "Pause and play",
+      "buttons": {
+        "Neo Geo": "A",
+        "Master System": "Pause on the console",
+        "Game Gear": "Start"
+      },
+      "why": "The Neo Geo has A, B, C, D, Start and Select. A Sega pad has 1 and 2, and Pause is on the console, or Start on a Game Gear."
+    },
+    {
+      "action": "Play at normal speed. Pressed while the film already does, play from the beginning",
+      "buttons": {
+        "Neo Geo": "B",
+        "Master System": "1",
+        "Game Gear": "1"
+      },
+      "why": "The Neo Geo has A, B, C, D, Start and Select. A Sega pad has 1 and 2, and Pause is on the console, or Start on a Game Gear."
+    },
+    {
+      "action": "Jump to the seek point before or after",
+      "buttons": {
+        "Neo Geo": "C, D",
+        "Master System": "Left, Right",
+        "Game Gear": "Left, Right"
+      },
+      "why": "A Sega pad has two buttons, so the directions jump."
+    },
+    {
+      "action": "Travel fast, back and forward",
+      "buttons": {
+        "Neo Geo": "Left, Right",
+        "Master System": "Hold Left, Right",
+        "Game Gear": "Hold Left, Right"
+      },
+      "why": "One Sega frame takes up to 54,000 of a field's 59,736 T-states, so the replay cannot move two; a held direction goes from seek point to seek point."
+    },
+    {
+      "action": "Sound on and off",
+      "buttons": {
+        "Neo Geo": "Up",
+        "Master System": "Up",
+        "Game Gear": "Up"
+      },
+      "why": ""
+    },
+    {
+      "action": "Subtitles on and off",
+      "buttons": {
+        "Neo Geo": "Down",
+        "Master System": "Burned into the picture",
+        "Game Gear": "Burned into the picture"
+      },
+      "why": "The Sega consoles have no text layer over the picture, so subtitles are part of it."
+    },
+    {
+      "action": "The diagnostics overlay",
+      "buttons": {
+        "Neo Geo": "Select",
+        "Master System": "Down",
+        "Game Gear": "Down"
+      },
+      "why": "A Sega pad has no Select."
+    },
+    {
+      "action": "Stop on a black screen",
+      "buttons": {
+        "Neo Geo": "Start",
+        "Master System": "2",
+        "Game Gear": "2"
+      },
+      "why": "The Neo Geo has A, B, C, D, Start and Select. A Sega pad has 1 and 2, and Pause is on the console, or Start on a Game Gear."
+    },
+    {
+      "action": "Play again after a stop, from the beginning",
+      "buttons": {
+        "Neo Geo": "Start, A, B",
+        "Master System": "Pause, 1, 2",
+        "Game Gear": "Start, 1, 2"
+      },
+      "why": "The Neo Geo has A, B, C, D, Start and Select. A Sega pad has 1 and 2, and Pause is on the console, or Start on a Game Gear."
+    }
+  ],
+  "flags": {
+    "--start": 0.0,
+    "--duration": null,
+    "--fps": "auto",
+    "--rows": null,
+    "--columns": null,
+    "--dither": 1.0,
+    "--denoise": "auto",
+    "--subtitles": null,
+    "--seek-every": 10.0,
+    "--silent": false,
+    "--condition": "off",
+    "--build-dir": "build",
+    "--output": null,
+    "--cache": null,
+    "--bake-only": false,
+    "--bundle": null,
+    "--preview": null,
+    "--report": null,
+    "--max-banks": null,
+    "--base-bank": null
+  },
+  "exits": {
+    "DONE": 0,
+    "BAD_REQUEST": 2,
+    "DOES_NOT_FIT": 3,
+    "LIMIT_BROKEN": 4,
+    "TOOL_FAILED": 5
+  },
+  "menu": [
+    "edge",
+    "bar",
+    "panel",
+    "text",
+    "panel"
+  ],
+  "headings": [
+    "## What it is",
+    "### The problem",
+    "### The solution",
+    "### Where it stands",
+    "## What every player does",
+    "## How it works",
+    "### The constraint that shapes everything",
+    "### The picture is the whole screen",
+    "### Sound",
+    "### Prior art",
+    "## Hardware ceilings",
+    "## Quick start",
+    "### Prerequisites",
+    "### Get the code",
+    "### Make a cartridge",
+    "### Running it",
+    "### Toolchain",
+    "### A film inside your own game",
+    "## Quality",
+    "### How the picture is judged",
+    "### Measured and rejected",
+    "### Kept",
+    "### What a cartridge costs",
+    "### The reference cartridge",
+    "## Verification",
+    "### On real hardware",
+    "## Repository layout",
+    "## Development",
+    "### Documentation",
+    "### Conventions",
+    "### Stability",
+    "### Versioning",
+    "## FAQ",
+    "## The family",
+    "## Licence and credits"
+  ],
+  "functions": [
+    "fmv_defaults",
+    "fmv_play",
+    "fmv_open",
+    "fmv_start",
+    "fmv_tick",
+    "fmv_pause",
+    "fmv_resume",
+    "fmv_seek",
+    "fmv_set_audio",
+    "fmv_close",
+    "fmv_ended",
+    "fmv_faulted",
+    "fmv_position"
+  ],
+  "results": {
+    "FMV_FINISHED": 0,
+    "FMV_SKIPPED": 1,
+    "FMV_CORRUPT": 2
+  },
+  "options": [
+    "audio",
+    "loop",
+    "menu",
+    "skip_pad"
+  ],
+  "switches": {
+    "FMV_AUDIO": "yes",
+    "FMV_MENU": "no"
+  },
+  "forced": [
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "value",
+      "item": "--condition",
+      "value": "on",
+      "reason": "The PSG plays 4-bit samples, so a quiet film loses more to rounding than it does on the 16-bit steps of ADPCM."
+    },
+    {
+      "section": "flags",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "--quality",
+      "reason": "A Neo Geo film is limited by the tiles its character ROM holds, so it is baked at a rung of a tile-cost ladder. A Sega film is limited by the bytes a field can move."
+    },
+    {
+      "section": "flags",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "--tier-cache",
+      "reason": "The name --cache had on this player, kept so that an old command still runs."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--target",
+      "reason": "One Sega baker builds for two consoles that run the same code and differ in screen and palette."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--menu",
+      "reason": "The menu takes four of the film's 32 colours. The Neo Geo's text layer has palettes of its own, so its menu costs the film nothing."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--reuse",
+      "reason": "The Sega consoles page patterns through 16 KB of video memory, so a tile already there may stand in for a new one."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--cap",
+      "reason": "The Sega consoles page patterns through 16 KB of video memory, so a frame's uploads have a ceiling."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--upload-ceiling",
+      "reason": "The Sega consoles page patterns through 16 KB of video memory, so a frame's uploads have a ceiling."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--budget",
+      "reason": "The Sega replay moves the film to video memory while it plays, so a field has a byte budget."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--no-pace",
+      "reason": "The Sega replay spreads a frame over several fields, so a frame can be sent early."
+    },
+    {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--scaler",
+      "reason": "At a quarter of the Neo Geo's pixels the shrinking filter shows, and the right one depends on the film."
+    },
+    {
+      "section": "functions",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fmv_hold",
+      "reason": "The Neo Geo loads the next scene's palettes a slice a field, paused or not."
+    },
+    {
+      "section": "functions",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fmv_prepare",
+      "reason": "The Neo Geo checks the next frame after the vertical blank, so that the blank holds only video memory writes."
+    },
+    {
+      "section": "functions",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fmv_set_subtitles",
+      "reason": "The Neo Geo draws subtitles on its text layer, so they can be switched off."
+    },
+    {
+      "section": "functions",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fmv_last_updates",
+      "reason": "The diagnostics count the tiles a frame changed, the Neo Geo's cost per field."
+    },
+    {
+      "section": "functions",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fmv_epoch",
+      "reason": "The diagnostics show the palette set in use; the Neo Geo changes sets by scene."
+    },
+    {
+      "section": "functions",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fmv_stream_bank",
+      "reason": "The diagnostics show the program ROM bank the film is read from."
+    },
+    {
+      "section": "results",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "FMV_REFUSED",
+      "value": 3,
+      "reason": "A Neo Geo game places the film's sprites and palettes when it runs, so a layout the board cannot hold is found then."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "first_sprite",
+      "reason": "The film is drawn with sprites, and the game says which."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "top_line",
+      "reason": "The film is drawn with sprites, which go on any line."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "left_pixel",
+      "reason": "The film is drawn with sprites, which go on any pixel."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "lspc_mode",
+      "reason": "The video chip's mode register cannot be read back, so the game says what to restore."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "fix_source",
+      "reason": "The text ROM switch cannot be read back, so the game says what to restore."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "palette_bank",
+      "reason": "The palette bank switch cannot be read back, so the game says what to restore."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "prom_bank",
+      "reason": "The program ROM bank switch cannot be read back, so the game says what to restore."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "skip_start",
+      "reason": "Start is on a port of its own, apart from the pad."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "skip",
+      "reason": "The compiler for the Z80 players uses no function pointers."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "skip_user",
+      "reason": "The compiler for the Z80 players uses no function pointers."
+    },
+    {
+      "section": "options",
+      "player": "neogeo",
+      "change": "adds",
+      "item": "subtitles",
+      "reason": "The Neo Geo draws subtitles on its text layer, so they can be switched off."
+    }
+  ]
+}

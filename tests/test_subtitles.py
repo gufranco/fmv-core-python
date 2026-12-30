@@ -155,6 +155,63 @@ class TestLayout:
         assert str(refused.value) == "a subtitle needs at least one column and one line, got 0x2"
 
 
+class TestPaged:
+    def test_a_cue_that_fits_is_kept_whole(self):
+        # Arrange
+        cues = [subtitles.Cue(1.0, 2.0, ("aaaa", "bbbb"))]
+
+        # Act
+        paged = subtitles.paged(cues, columns=9, max_lines=2)
+
+        # Assert
+        assert paged == subtitles.Paged(cues=[subtitles.Cue(1.0, 2.0, ("aaaa bbbb",))], split=0)
+
+    def test_a_long_cue_becomes_consecutive_cues_sharing_its_time_by_length(self):
+        # Arrange
+        cues = [subtitles.Cue(10.0, 20.0, ("aaaa bbbb cccc dddd ee",))]
+
+        # Act
+        paged = subtitles.paged(cues, columns=4, max_lines=2)
+
+        # Assert
+        assert paged.split == 1
+        assert [cue.lines for cue in paged.cues] == [("aaaa", "bbbb"), ("cccc", "dddd"), ("ee",)]
+        assert [cue.start for cue in paged.cues] == pytest.approx([10.0, 14.444, 18.889], abs=1e-3)
+        assert [cue.end for cue in paged.cues] == pytest.approx([14.444, 18.889, 20.0], abs=1e-3)
+
+    def test_no_word_of_any_cue_is_lost(self):
+        # Arrange
+        spoken = words(60)
+        cues = [subtitles.Cue(0.0, 30.0, (spoken,))]
+
+        # Act
+        paged = subtitles.paged(cues, columns=20, max_lines=2)
+
+        # Assert
+        assert " ".join(line for cue in paged.cues for line in cue.lines) == spoken
+
+    def test_a_word_wider_than_the_line_wraps_by_characters(self):
+        # Arrange
+        cues = [subtitles.Cue(0.0, 6.0, ("abcdefghijkl",))]
+
+        # Act
+        paged = subtitles.paged(cues, columns=4, max_lines=2)
+
+        # Assert
+        assert [cue.lines for cue in paged.cues] == [("abcd", "efgh"), ("ijkl",)]
+        assert [cue.start for cue in paged.cues] == [0.0, 4.0]
+
+    def test_an_empty_cue_stays_one_empty_cue(self):
+        # Arrange
+        cues = [subtitles.Cue(0.0, 1.0, ("",))]
+
+        # Act
+        paged = subtitles.paged(cues, columns=4, max_lines=2)
+
+        # Assert
+        assert paged == subtitles.Paged(cues=cues, split=0)
+
+
 class TestSidecar:
     def test_a_srt_beside_the_source_is_found(self, tmp_path):
         # Arrange

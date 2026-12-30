@@ -478,6 +478,65 @@ Geo's 65,536 come back within 6, so its player allows 7. A `.mkv` is FFV1 on RGB
 and checked by construction, for when every level matters more than which
 player opens it.
 
+`add_sound` puts a sound track into a finished preview, copying the picture
+stream untouched. It runs after the picture is written because a player learns
+the rate its sound chip will run at only once the film's cost is known. The
+samples are the player's own, already through the chip's coding, so the preview
+sounds like the console and not like the film. It writes beside the preview and
+replaces it at the end, so a failed mux leaves the silent preview whole.
+
+`is_still` decides by suffix, from a list of image formats, whether a preview is
+four frames or a film. Everything else is a film, `.gif` included, because it
+moves.
+
+## [`fmvcore/contract.py`](fmvcore/contract.py)
+
+What every player does the same way, as data: `contract.json` holds the
+controls, the command line with its defaults, the exit codes, the menu's parts,
+the README's headings, and the library's functions, results, options and build
+switches. Each player's suite hands its real parser, header and README to the
+helpers here, and each returns the differences as sentences, so an empty list
+is the pass.
+
+A difference is allowed only as a `forced` entry, which names the player, the
+item and the reason. `adds` is an item one player has alone, `lacks` one it
+cannot have, and `value` another default. An extra item fails as a missing one
+does: a feature added to one player alone is how the players drift apart, and
+nothing else would notice it. A control's button may differ between consoles
+without a `forced` entry, and says why in its own `why`.
+
+The file sits inside the package so that an installed core carries it.
+
+## [`fmvcore/request.py`](fmvcore/request.py)
+
+What a command says before and after a bake, so both say it alike. A request
+that cannot be met raises `BadRequestError` with one line, which a command
+prints and turns into exit code 2. A `--duration` past the end is met as far as
+the film goes, with a note, because the viewer asked for the rest of the film.
+A `--start` past the end leaves nothing to bake, so it is refused.
+
+## [`fmvcore/memory.py`](fmvcore/memory.py)
+
+A search bakes a film several times, so what it measured is kept under a key
+made of the film's size, its first and last megabyte and the settings. The
+name is left out: a renamed film is the same film. A store of another version,
+or one that does not parse, reads as empty, because the search can always
+measure again.
+
+## [`fmvcore/scout.py`](fmvcore/scout.py)
+
+Finding the window of a long film that suits a cartridge. A player bakes short
+samples along the film and hands back each one's error and cost per second;
+this ranks whole windows by the mean of the samples inside them. The cartridge
+is a `Room`, a unit with a size and a count, so the core names no console.
+
+## [`fmvcore/lettering.py`](fmvcore/lettering.py)
+
+The look of both players' subtitles: the core's glyphs in white with a black
+pixel on every side that touches ink, corners included. It returns the two
+masks apart, so one player can burn them into a picture and the other can cut
+them into tiles.
+
 ## [`fmvcore/hook.py`](fmvcore/hook.py)
 
 Run a member's pre-commit checks and refuse the commit when one fails.
