@@ -274,6 +274,13 @@
       "reason": "At a quarter of the Neo Geo's pixels the shrinking filter shows, and the right one depends on the film."
     },
     {
+      "section": "flags",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "--region",
+      "reason": "The Master System was sold with two field rates, NTSC and PAL, and a film is paced for one of them."
+    },
+    {
       "section": "functions",
       "player": "neogeo",
       "change": "adds",
@@ -407,6 +414,14 @@
       "item": "FMV_FIRST_BANK",
       "value": "0",
       "reason": "A film's stream shares the switchable program ROM banks with the game's own banked code, so the game says where the stream starts."
+    },
+    {
+      "section": "switches",
+      "player": "smsgg",
+      "change": "adds",
+      "item": "FMV_BUILD",
+      "value": "build/fmv",
+      "reason": "The Sega makefile fragment compiles its own objects, so it says where they go. The Neo Geo's toolchain names that folder itself."
     }
   ]
 }
