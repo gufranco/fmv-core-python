@@ -1,3 +1,12 @@
+# [1.6.0](https://github.com/gufranco/fmv-core-python/compare/v1.5.0...v1.6.0) (2026-12-31)
+
+
+### Features
+
+* add the contract every player is held to ([42cff8a](https://github.com/gufranco/fmv-core-python/commit/42cff8a24c97466cd0fb8891f424a5cc0fe7fab8))
+* **contract:** name the Neo Geo bank switch ([a61d44e](https://github.com/gufranco/fmv-core-python/commit/a61d44edfde114ae2ea19d219d34e034807e045f))
+* **contract:** name the Sega region and build ([0ef48a8](https://github.com/gufranco/fmv-core-python/commit/0ef48a890fb746aebf0721c5ea48d3f29bb59ada))
+
 # [1.5.0](https://github.com/gufranco/fmv-core-python/compare/v1.4.1...v1.5.0) (2026-12-30)
 
 
