@@ -165,7 +165,7 @@ pre-commit 钩子运行同样的四道门禁。没有 `ffmpeg` 或 `cc` 时，�
 
 在证明并非如此之前，这里的改动就是对两个播放器输出的改动，因此每个播放器在把子模块指向新的核心之前，都会用新的核心运行自己的黄金测试和回归集。
 
-[AGENTS.md](AGENTS.md) 是工程约定，[DESIGN.md](DESIGN.md) 记录每个模块为何是现在的样子，[CHANGELOG.md](CHANGELOG.md) 记录尝试过又放弃的做法，[RELEASES.md](RELEASES.md) 列出每个版本。版本号遵循 [Semantic Versioning](https://semver.org/)。
+[AGENTS.md](AGENTS.md) 是工程约定，[DESIGN.md](DESIGN.md) 记录每个模块为何是现在的样子，[CHANGELOG.md](CHANGELOG.md) 记录尝试过又放弃的做法，[RELEASES.md](RELEASES.md) 列出每个版本。版本号遵循 [Semantic Versioning](https://semver.org/)。[CONTRIBUTING.md](CONTRIBUTING.md) 说明如何提交修改，[SECURITY.md](SECURITY.md) 说明如何私下报告安全问题。
 
 ## 许可证
 

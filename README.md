@@ -184,7 +184,9 @@ moves its pin.
 [AGENTS.md](AGENTS.md) is the engineering contract, [DESIGN.md](DESIGN.md) records
 why each module is shaped as it is, [CHANGELOG.md](CHANGELOG.md) records what was
 tried and rejected, and [RELEASES.md](RELEASES.md) lists every version. Versions
-follow [Semantic Versioning](https://semver.org/).
+follow [Semantic Versioning](https://semver.org/). [CONTRIBUTING.md](CONTRIBUTING.md)
+says how to send a change, and [SECURITY.md](SECURITY.md) how to report a security
+problem in private.
 
 ## License
 

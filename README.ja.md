@@ -165,7 +165,7 @@ pre-commitフックも同じ4つのゲートを実行します。`ffmpeg`や`cc`
 
 ここでの変更は、そうでないと示されるまでは両プレイヤーの出力の変更とみなします。そのため各プレイヤーは、参照するコミットを新しいコアへ進める前に、ゴールデンテストと回帰セットを新しいコアで実行します。
 
-[AGENTS.md](AGENTS.md)はエンジニアリング上の取り決め、[DESIGN.md](DESIGN.md)は各モジュールがなぜその形なのか、[CHANGELOG.md](CHANGELOG.md)は試して採用しなかったこと、[RELEASES.md](RELEASES.md)はすべてのバージョンの記録です。バージョンは[Semantic Versioning](https://semver.org/)に従います。
+[AGENTS.md](AGENTS.md)はエンジニアリング上の取り決め、[DESIGN.md](DESIGN.md)は各モジュールがなぜその形なのか、[CHANGELOG.md](CHANGELOG.md)は試して採用しなかったこと、[RELEASES.md](RELEASES.md)はすべてのバージョンの記録です。バージョンは[Semantic Versioning](https://semver.org/)に従います。変更の送り方は[CONTRIBUTING.md](CONTRIBUTING.md)、セキュリティ上の問題を非公開で報告する方法は[SECURITY.md](SECURITY.md)にあります。
 
 ## ライセンス
 

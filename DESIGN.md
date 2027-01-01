@@ -297,8 +297,9 @@ and a colour a palette holds is never moved. The older share, the nearer
 radius over the sum of both, mixed in a runner-up of another hue whenever
 the two entries sat on the same side, which scattered wrong-hue pixels over
 saturated content; the projection measured better or level on every film
-of the Master System, Game Gear and Neo Geo sets. Every player draws through it; on the Game Gear it is
-what carries the dither past 32 palette entries.
+of the Master System, Game Gear and Neo Geo sets. The Master System and the Game Gear start
+their tiles from it; on the Game Gear it is what carries the dither past 32
+palette entries.
 
 `pattern_candidates` and `pattern_pick` are the second palette dither, after
 Thomas Knoll's pattern dither. For each colour it picks a nearest entry, adds
@@ -317,9 +318,12 @@ about 1.2% more C-ROM tiles, and sixteen picks 2.1% to 9.1% lower for 1.4% to
 sixteen picks beat a finer quality rung on four films of six and sat near it
 on the other two. Sixteen take three times the bake time of four, and the
 family's defaults are the best picture whatever the bake time, so sixteen is
-the default. On the Master
+the default count. On the Master
 System and the Game Gear every form lost or split against the two-entry mix,
-so those players keep `two_nearest` and `mix`.
+so those players keep `two_nearest` and `mix`. No player draws through the
+pattern dither: on the Neo Geo the dot search in
+[`fmvcore/dots.py`](fmvcore/dots.py) measured closer to the film, because it
+looks at the neighbouring pixels and this dither does not.
 
 ## [`fmvcore/condition.py`](fmvcore/condition.py)
 

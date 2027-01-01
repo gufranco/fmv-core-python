@@ -165,7 +165,7 @@ pre-commit 掛鈎執行同樣的四道關卡。沒有 `ffmpeg` 或 `cc` 時，�
 
 在證明並非如此之前，這裏的改動就是對兩個播放器輸出的改動，所以每個播放器在把子模組指向新的核心之前，都會用新的核心執行自己的黃金測試和回歸測試集。
 
-[AGENTS.md](AGENTS.md) 是工程約定，[DESIGN.md](DESIGN.md) 記錄每個模組為何是現在的樣子，[CHANGELOG.md](CHANGELOG.md) 記錄試過但放棄的做法，[RELEASES.md](RELEASES.md) 列出每個版本。版本編號遵循 [Semantic Versioning](https://semver.org/)。
+[AGENTS.md](AGENTS.md) 是工程約定，[DESIGN.md](DESIGN.md) 記錄每個模組為何是現在的樣子，[CHANGELOG.md](CHANGELOG.md) 記錄試過但放棄的做法，[RELEASES.md](RELEASES.md) 列出每個版本。版本編號遵循 [Semantic Versioning](https://semver.org/)。[CONTRIBUTING.md](CONTRIBUTING.md) 說明如何提交修改，[SECURITY.md](SECURITY.md) 說明如何私下報告保安問題。
 
 ## 授權條款
 
