@@ -411,6 +411,12 @@ filters will get. `pixel_aspect` is 1 when the film states none.
 the first frame's header, so the probe reads one frame when the stream says
 nothing, and leaves it empty when neither does.
 
+A Matroska or WebM file whose clock does not start at zero can store the time
+of its last frame as its length, so a 12-second film reads as 23 minutes. The
+field means the real length in files from other writers, so for a late start
+the probe reads the last packets and subtracts the start. Other containers
+report the real length already.
+
 ## [`fmvcore/stages.py`](fmvcore/stages.py)
 
 Filter stages every decode needs in the same form.

@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 from collections.abc import Generator, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import IO, Final, cast
 
@@ -30,9 +30,11 @@ HALF_TURN: Final = 180
 UNTAGGED: Final = frozenset({"unknown", "unspecified", "reserved"})
 PROBED: Final = (
     "stream=width,height,r_frame_rate,avg_frame_rate,sample_aspect_ratio,color_space"
-    ":stream_side_data=rotation:frame=color_space:format=duration"
+    ":stream_side_data=rotation:frame=color_space:format=duration,start_time,format_name"
 )
 FIRST_FRAME: Final = "%+#1"
+TAIL: Final = "packet=pts_time,duration_time"
+MATROSKA: Final = "matroska"
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +83,12 @@ def probe(source: Path) -> SourceInfo:
     if not path.is_file():
         msg = f"no such source file: {path}"
         raise FileNotFoundError(msg)
-    return source_info(json.loads(_ffprobe(path)), path=path)
+    parsed = json.loads(_ffprobe(path, interval=FIRST_FRAME, entries=PROBED))
+    info = source_info(parsed, path=path)
+    began = float(parsed["format"].get("start_time", 0.0))
+    if began <= 0.0 or MATROSKA not in parsed["format"]["format_name"]:
+        return info
+    return replace(info, duration=_last_moment(path, near=info.duration) - began)
 
 
 def source_info(parsed: object, *, path: Path) -> SourceInfo:
@@ -101,6 +108,13 @@ def source_info(parsed: object, *, path: Path) -> SourceInfo:
         msg = f"{path} reports {info.width}x{info.height} for {info.duration} s, which is no film"
         raise ValueError(msg)
     return info
+
+
+def _last_moment(path: Path, *, near: float) -> float:
+    tail = json.loads(_ffprobe(path, interval=f"{near}%", entries=TAIL))["packets"]
+    return max(
+        float(packet["pts_time"]) + float(packet.get("duration_time", 0.0)) for packet in tail
+    )
 
 
 def _described(video: dict[str, object], *, matrix: str | None, duration: float) -> SourceInfo:
@@ -188,7 +202,7 @@ def stream_frames(
         raise RuntimeError(msg)
 
 
-def _ffprobe(path: Path) -> str:
+def _ffprobe(path: Path, *, interval: str, entries: str) -> str:
     return subprocess.run(
         [
             require_tool("ffprobe"),
@@ -197,9 +211,9 @@ def _ffprobe(path: Path) -> str:
             "-select_streams",
             "v:0",
             "-read_intervals",
-            FIRST_FRAME,
+            interval,
             "-show_entries",
-            PROBED,
+            entries,
             "-of",
             "json",
             str(path),

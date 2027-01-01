@@ -339,6 +339,19 @@ class TestProbe:
         # Assert
         assert result.duration == pytest.approx(2.0, abs=0.2)
 
+    @pytest.mark.parametrize("container", ["mkv", "mp4", "ts"])
+    def test_a_film_whose_clock_starts_late_keeps_its_own_length(self, clip, tmp_path, container):
+        # Arrange
+        late = tmp_path / f"late.{container}"
+        command = ["ffmpeg", "-v", "error", "-i", str(clip), "-c", "copy"]
+        subprocess.run([*command, "-output_ts_offset", "100", str(late)], check=True)
+
+        # Act
+        result = ffmpeg.probe(late)
+
+        # Assert
+        assert result.duration == pytest.approx(2.0, abs=0.05)
+
 
 class TestProbeRefusals:
     def test_a_missing_file_is_refused(self, tmp_path):

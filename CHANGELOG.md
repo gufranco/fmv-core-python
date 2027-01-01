@@ -4,6 +4,15 @@ What the core tried, what it measured, and what it rejected. The
 [README](README.md) says what the core is, and [RELEASES.md](RELEASES.md) is the
 version history.
 
+## The length of a film that starts late
+
+The Bhagoria dance clip is a 12.2-second WebM whose clock starts at 23:04, and
+ffprobe gives its length as 1,396.8 seconds. A bake of the whole film then
+looked for a denoise window at 697 seconds and failed on a span with no
+frames. The same clip written with a 100-second offset reads 2.0 seconds as
+MP4 or MPEG-TS and 102.0 as Matroska, so only that container is measured from
+its last packets.
+
 ## Sound in step with the picture
 
 Both players read a film's sound with a plain ffmpeg command, and both read
