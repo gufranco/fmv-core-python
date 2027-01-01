@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/gufranco/fmv-core-python/compare/v1.6.0...v1.6.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **ffmpeg:** measure films that start late ([3d79947](https://github.com/gufranco/fmv-core-python/commit/3d799476bec2e44778309cbfeb2d149745b22465))
+
 # [1.6.0](https://github.com/gufranco/fmv-core-python/compare/v1.5.0...v1.6.0) (2026-12-31)
 
 
