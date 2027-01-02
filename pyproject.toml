@@ -6,7 +6,7 @@ requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-    "numpy==2.5.5",
+    "numpy==2.6.0",
 ]
 
 [dependency-groups]
